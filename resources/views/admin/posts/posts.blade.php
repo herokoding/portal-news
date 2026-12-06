@@ -47,6 +47,7 @@
                                     <th scope="col">#</th>
                                     <th scope="col">Title</th>
                                     <th scope="col">Category</th>
+                                    <th scope="col">Posted By</th>
                                     <th scope="col">Action</th>
                                 </tr>
                             </thead>
@@ -56,6 +57,7 @@
                                         <th scope="row">{{ $loop->iteration }}</th>
                                         <td>{{ $item->title }}</td>
                                         <td>{{ $item->category->name }}</td>
+                                        <td>{{ $item->user->name }}</td>
                                         <td>
                                             <a href="/dashboard/posts/show/{{ $item->slug }}"
                                                 class="badge bg-info text-dark"><i class="bi bi-eye"></i></a>

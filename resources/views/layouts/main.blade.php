@@ -37,7 +37,7 @@
                                     aria-haspopup="true" aria-expanded="false">News</a>
                                 <ul class="dropdown-menu">
                                     @foreach ($categories as $item)
-                                        <li class="nav-item" {{ $title === $item->title ? 'active' : '' }}>
+                                        <li class="nav-item" {{ $title === $item->name ? 'active' : '' }}>
                                             <a class="nav-link"
                                                 href="/category/{{ $item->slug }}">{{ $item->name }}</a>
                                         </li>

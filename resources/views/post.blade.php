@@ -15,10 +15,10 @@
                     <div class="media">
                         <div class="media-body">
                             <h5>{{ $post->user->name }}</h5>
-                            <p>12 Dec, 2017 11:21 am</p>
+                            <p>{{ $post->created_at }}</p>
                         </div>
                         <div class="d-flex">
-                            <img width="42" height="42" src="{{ asset('home/img/blog/user-img.png') }}" alt="">
+                            <img width="42" height="42" src="{{ asset($post->image) }}" alt="">
                         </div>
                     </div>
                 </div>

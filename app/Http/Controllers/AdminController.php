@@ -98,9 +98,14 @@ class AdminController extends Controller
             'This action cannot be undone.'
         );
 
+        $user = auth()->user();
+        $isAdmin = $user->role_id == 1;
+
         return view('admin.posts.posts', [
-            'title' => "My Posts",
-            'post' => Post::where('user_id', auth()->user()->id)->get(),
+            'title' => $isAdmin ? 'All Posts' : 'My Posts',
+            'post' => $isAdmin
+                ? Post::latest()->get()
+                : Post::where('user_id', $user->id)->latest()->get(),
         ]);
     }
 
@@ -114,6 +119,8 @@ class AdminController extends Controller
 
     public function showPosts(Post $post)
     {
+        $this->authorizePostAccess($post);
+
         return view('admin.posts.detailPost', [
             'title' => "Detail Post : " . $post->title,
             'post' => $post,
@@ -316,6 +323,8 @@ class AdminController extends Controller
      */
     public function deletePost(Post $post)
     {
+        $this->authorizePostAccess($post);
+
         // Hapus gambar jika ada
         if ($post->image && file_exists(public_path($post->image))) {
             unlink(public_path($post->image));
@@ -337,6 +346,8 @@ class AdminController extends Controller
 
     public function editPost(Post $post)
     {
+        $this->authorizePostAccess($post);
+
         return view('admin.posts.editPost', [
             'title' => "Edit Post",
             'post' => $post,
@@ -355,8 +366,11 @@ class AdminController extends Controller
 
     public function updatePost(Request $request, Post $post)
     {
+        $this->authorizePostAccess($post);
+
         $request->validate([
             'title' => ['required', 'max:255', 'string'],
+            'slug' => ['required', 'unique:posts,slug,' . $post->id],
             'category_id' => ['required'],
             'body' => ['required', 'string'],
             'image' => ['nullable', 'image', 'mimes:jpg,png,jpeg,gif', 'max:2048'],
@@ -364,6 +378,7 @@ class AdminController extends Controller
 
         $data = [
             'title' => $request->title,
+            'slug' => $request->slug,
             'category_id' => $request->category_id,
             'body' => $request->body,
         ];
@@ -387,17 +402,20 @@ class AdminController extends Controller
         // Proses gambar di Summernote
         $this->handleSummernoteImages($post->body, $request->body);
 
-        if ($request->slug != $post->slug) {
-            $data['slug'] = ['required', 'unique:posts'];
-        }
-
-
-        $data['user_id'] = auth()->user()->id;
         $data['excerpt'] = Str::limit(strip_tags($request->body), 100);
 
         Post::where('id', $post->id)->update($data);
 
         return redirect('/dashboard/posts')->with('success', 'Your post has been updated !!');
+    }
+
+    private function authorizePostAccess(Post $post)
+    {
+        $user = auth()->user();
+
+        if ($user->role_id != 1 && $post->user_id != $user->id) {
+            abort(403, 'Unauthorized access to this post.');
+        }
     }
 
     private function handleSummernoteImages($oldContent, $newContent)
