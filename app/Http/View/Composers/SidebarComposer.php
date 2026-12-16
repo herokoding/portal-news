@@ -31,7 +31,7 @@ class SidebarComposer
         if ($user && $user->role) {
             $menus = $user->role->menus()
                 ->with('submenus')
-                ->orderBy('menu_order')
+                ->orderBy('id')
                 ->get();
         }
 

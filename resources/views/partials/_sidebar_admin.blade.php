@@ -7,24 +7,28 @@
         @forelse($menus as $menu)
             @php
                 $hasSubmenus = $menu->submenus->count() > 0;
-                $isActive = request()->is('dashboard/' . $menu->slug . '*') ? 'active' : '';
+                $menuPath = 'dashboard' . ($menu->slug === 'dashboard' ? '' : '/' . $menu->slug);
+                $isActive = request()->is($menu->slug === 'dashboard' ? 'dashboard' : $menuPath . '*');
             @endphp
 
             <li class="nav-item">
                 @if ($hasSubmenus)
-                    <a class="nav-link {{ $isActive ?: 'collapsed' }}" data-bs-target="#menu-{{ $menu->id }}"
+                    <a class="nav-link {{ $isActive ? 'active' : 'collapsed' }}" data-bs-target="#menu-{{ $menu->id }}"
                         data-bs-toggle="collapse" href="#">
                         <i class="{{ $menu->icon }}"></i>
                         <span>{{ $menu->menu_name }}</span>
                         <i class="bi bi-chevron-down ms-auto"></i>
                     </a>
                     <ul id="menu-{{ $menu->id }}"
-                        class="nav-content collapse {{ request()->is('dashboard/' . $menu->slug . '*') ? 'show' : '' }}"
+                        class="nav-content collapse {{ $isActive ? 'show' : '' }}"
                         data-bs-parent="#sidebar-nav">
                         @foreach ($menu->submenus as $submenu)
+                            @php
+                                $submenuPath = 'dashboard/' . \Illuminate\Support\Str::after($submenu->slug, 'all-');
+                            @endphp
                             <li>
-                                <a href="{{ $submenu->route ? route($submenu->route) : '#' }}"
-                                    class="{{ request()->routeIs($submenu->route) ? 'active' : '' }}">
+                                <a href="{{ url($submenuPath) }}"
+                                    class="{{ request()->is($submenuPath . '*') ? 'active' : '' }}">
                                     <i class="bi bi-circle"></i>
                                     <span>{{ $submenu->submenu_name }}</span>
                                 </a>
@@ -32,8 +36,8 @@
                         @endforeach
                     </ul>
                 @else
-                    <a href="{{ $menu->route ? route($menu->route) : '#' }}"
-                        class="nav-link {{ $isActive ?: 'collapsed' }}">
+                    <a href="{{ url($menuPath) }}"
+                        class="nav-link {{ $isActive ? 'active' : 'collapsed' }}">
                         <i class="{{ $menu->icon }}"></i>
                         <span>{{ $menu->menu_name }}</span>
                     </a>

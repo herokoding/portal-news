@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # portal-news
 Portal Website News Content
 =======

@@ -45,6 +45,7 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('/dashboard/categories')->middleware('menu.access:categories')->group(function () {
         Route::get('/', [AdminController::class, 'indexCategories'])->name('categories.index');
         Route::get('/create', [AdminController::class, 'createCategories'])->name('categories.create');
+        Route::get('/show/{category:slug}', [AdminController::class, 'showCategories'])->name('categories.show');
         Route::get('/checkSlugCategory', [AdminController::class, 'checkSlugCategory'])->name('categories.checkSlug');
         Route::post('/storeCategory', [AdminController::class, 'storeCategory']);
     });

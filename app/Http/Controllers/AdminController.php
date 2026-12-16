@@ -117,6 +117,14 @@ class AdminController extends Controller
         ]);
     }
 
+    public function showCategories(Category $category)
+    {
+        return view('admin.categories.showCategory', [
+                    'title' => "Category Info: " . $category->name,
+                    'category' => $category,
+        ]);
+    }
+
     public function showPosts(Post $post)
     {
         $this->authorizePostAccess($post);

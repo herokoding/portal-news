@@ -1,0 +1,59 @@
+# ---------------------------------------------------------------------------
+# Laravel 8 - development stack
+# Jalankan dari folder ini:  podman compose up -d --build
+# Aplikasi: http://localhost:8000
+# MySQL    : localhost:3307 (sengaja 3307 agar tidak bentrok dengan Laragon)
+# ---------------------------------------------------------------------------
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: portal-news-app:dev
+    container_name: portal-news-app
+    working_dir: /var/www/html
+    ports:
+      - "8000:8000"
+    volumes:
+      # Kode project di-mount supaya perubahan langsung terlihat
+      - .:/var/www/html
+      # vendor disimpan di volume terpisah (dibuat saat build, tidak tertimpa mount)
+      - vendor:/var/www/html/vendor
+    environment:
+      # Environment ini menimpa nilai di .env tanpa mengubah file .env Anda
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: portalnews
+      DB_USERNAME: laravel
+      DB_PASSWORD: secret
+    depends_on:
+      db:
+        condition: service_healthy
+    tty: true
+    command: php artisan serve --host=0.0.0.0 --port=8000
+
+  db:
+    image: mysql:8.0
+    container_name: portal-news-db
+    environment:
+      MYSQL_DATABASE: portalnews
+      MYSQL_USER: laravel
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      # host:container -> host 3307 agar tidak bentrok dengan MySQL Laragon
+      - "3307:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  dbdata:
+  vendor:
