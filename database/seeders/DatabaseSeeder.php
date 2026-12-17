@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\Menu;
 use App\Models\Menu_role;
+use App\Models\Post;
 use App\Models\Role;
 use App\Models\Submenu;
 use Illuminate\Database\Seeder;
@@ -191,6 +192,8 @@ class DatabaseSeeder extends Seeder
                 'updated_at' => now()->subDays(2)
             ]
         ]);
+
+        Post::factory(20)->create();
 
     }
 }

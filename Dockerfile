@@ -1,8 +1,9 @@
 # ---------------------------------------------------------------------------
-# Laravel 8 - image development (PHP 8.1 CLI)
+# Laravel 8 - image development (PHP 8.2 CLI)
+# Disamakan dengan PHP Laragon lokal karena composer.lock butuh >= 8.2
 # Dipakai oleh docker-compose.yml (service "app")
 # ---------------------------------------------------------------------------
-FROM php:8.1-cli
+FROM php:8.2-cli
 
 # Paket sistem + ekstensi PHP yang dibutuhkan Laravel 8
 RUN apt-get update && apt-get install -y --no-install-recommends \
